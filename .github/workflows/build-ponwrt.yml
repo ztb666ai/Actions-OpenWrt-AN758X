@@ -1101,16 +1101,49 @@ jobs:
           path: ${{ env.BUILD_ROOT }}/openwrt/bin
 
       # =========================================================
-      # 21. 整理并上传固件
-      # =========================================================
+    	# 21. 整理并上传固件（按 proxy 变体重命名）
+    	# 产物示例：
+    	#   openclash -> ...-oc-squashfs-sysupgrade.itb
+    	#   bare      -> ...-bare-squashfs-sysupgrade.itb
+    	#   both      -> ...-honk-dae-squashfs-sysupgrade.itb
+    	#   honk      -> ...-honk-squashfs-sysupgrade.itb
+    	#   dae       -> ...-dae-squashfs-sysupgrade.itb
+    	# =========================================================
       - name: Organize files
         id: organize
         if: env.UPLOAD_FIRMWARE == 'true' && steps.compile.outputs.status == 'success'
         run: |
-          cd "$BUILD_ROOT"/openwrt/bin/targets/*/*
-          rm -rf packages
-          echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
-          echo "status=success" >> "$GITHUB_OUTPUT"
+        cd "$BUILD_ROOT"/openwrt/bin/targets/*/*
+        rm -rf packages
+        # ---------- 根据 PROXY_VARIANT 计算文件名后缀 ----------
+    		case "${PROXY_VARIANT:-bare}" in
+    		  openclash)        FW_SUFFIX="oc" ;;
+    		  daeuniverse-dae)  FW_SUFFIX="dae" ;;
+    		  daeuniverse-honk) FW_SUFFIX="honk" ;;
+    		  daeuniverse-both) FW_SUFFIX="honk-dae" ;;
+    		  *)                FW_SUFFIX="bare" ;;
+    		esac
+    		echo "固件后缀: -${FW_SUFFIX}-"
+    
+    		# ---------- 重命名固件类文件 ----------
+    		# 只重命名固件镜像（itb/ubi/bin/img/img.gz），不动 manifest/json/sha256
+    		for f in *.itb *.ubi *.bin *.img *.img.gz *.itb.gz; 
+        do
+    		  [ -e "$f" ] || continue
+    		  case "$f" in
+    			*-bare-*|*-oc-*|*-dae-*|*-honk-*|*-honk-dae-*)
+    			  echo "跳过（已含变体后缀）: $f"
+    			  continue ;;
+    		  esac
+    		  newname="${f/squashfs-/${FW_SUFFIX}-squashfs-}"
+    		  # 上面 bash 4+ 的替换写法在 ubuntu-24.04 可用；如担心兼容用 sed：
+    		  # newname=$(echo "$f" | sed "s/squashfs-/${FW_SUFFIX}-squashfs-/")
+    		  mv -v "$f" "$newname"
+    		done
+    
+    		echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
+    		echo "FW_SUFFIX=${FW_SUFFIX}" >> "$GITHUB_ENV"
+    		echo "status=success" >> "$GITHUB_OUTPUT"    
 
       - name: Upload firmware directory
         uses: actions/upload-artifact@v5
