@@ -1131,6 +1131,12 @@ jobs:
             newname="${f/squashfs-/${FW_SUFFIX}-squashfs-}"
             # 上面 bash 4+ 的替换写法在 ubuntu-24.04 可用；如担心兼容用 sed：
             # newname=$(echo "$f" | sed "s/squashfs-/${FW_SUFFIX}-squashfs-/")
+            # 关键修复：名字没变化（不含 squashfs-）时不要 mv 自己
+            if [ "$newname" != "$f" ]; then
+              mv -v "$f" "$newname"
+            else
+              echo "跳过（无 squashfs- 标记，不重命名）: $f"
+            fi
             mv -v "$f" "$newname"
           done            
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
@@ -1138,10 +1144,14 @@ jobs:
 
       - name: Upload firmware directory
         uses: actions/upload-artifact@v5
-        if: steps.organize.outputs.status == 'success'
+        if: always() && steps.compile.outputs.status == 'success'
+        #if: steps.organize.outputs.status == 'success'
         with:
           name: OpenWrt_firmware_${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
-          path: ${{ env.FIRMWARE }}
+          path: ${{ env.BUILD_ROOT }}/openwrt/bin/targets/*/*
+        #with:
+        #  name: OpenWrt_firmware_${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+        #  path: ${{ env.FIRMWARE }}
       
       # =========================================================
       # 21.5 固件变体识别 —— 直接依据 workflow_dispatch 的 Proxy 输入
