@@ -1137,7 +1137,6 @@ jobs:
             else
               echo "跳过（无 squashfs- 标记，不重命名）: $f"
             fi
-            mv -v "$f" "$newname"
           done            
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT"
