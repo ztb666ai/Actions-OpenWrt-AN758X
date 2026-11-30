@@ -149,29 +149,43 @@ endgroup
 # 覆盖 feeds/luci 中的 dae / honk，集成 luci-app-daeuniverse
 # ⚠ 必须放在「重建包索引」之前，否则 prepare-tmpinfo 扫不到，
 #    defconfig 会把 .config 里的 =y 静默剔除
+#
+# QiuSimons 仓库结构（容器无根 Makefile，子包带 Makefile）：
+#   dae/  honk/  luci-app-daeuniverse/
+# 注意子包 luci-app-daeuniverse 与仓库同名，因此容器必须用
+# 临时目录名 clone，子包搬完后删容器，避免"mv 目录进自身"冲突。
 # ================================================================
 group "集成 luci-app-daeuniverse（覆盖 feeds 中的 dae / honk）"
 rm -rf feeds/luci/applications/luci-app-dae
 rm -rf feeds/luci/applications/luci-app-honk
 
-clone https://github.com/QiuSimons/luci-app-daeuniverse.git \
-      "$PKG_DIR/luci-app-daeuniverse" "" --depth=1
+SRC="$PKG_DIR/.daeuniverse-src"
+rm -rf "$SRC"
+clone https://github.com/QiuSimons/luci-app-daeuniverse.git "$SRC" "" --depth=1
 
 # ------------------------------------------------------------------
-# buildroot 只扫 package/<feed>/<pkg>/Makefile 三层深度。
-# daeuniverse 仓库里的 honk / dae 子包必须提升到 package/custom 顶层，
-# luci-app-daeuniverse 根包自己保持在顶层目录（目录名 = 包名）。
-# 无条件提升所有带 Makefile 的一级子目录，避免依赖仓库内部结构。
+# buildroot 只扫 package/<feed>/<pkg>/Makefile 三层深度，
+# 所有带 Makefile 的一级子包提升到 package/custom 顶层（目录名=包名）
 # ------------------------------------------------------------------
-for sub in "$PKG_DIR"/luci-app-daeuniverse/*/; do
+promoted=0
+PROMOTED_NAMES=()
+for sub in "$SRC"/*/; do
   sub="${sub%/}"
   name="$(basename "$sub")"
-  if [ -f "$sub/Makefile" ]; then
-    rm -rf "$PKG_DIR/$name"
-    mv "$sub" "$PKG_DIR/$name"
-    log "  ⇪ 提升子包: luci-app-daeuniverse/$name -> $name"
-  fi
+  case "$name" in .*) continue ;; esac          # 跳过隐藏目录
+  [ -f "$sub/Makefile" ] || continue
+  rm -rf "$PKG_DIR/$name"
+  mv "$sub" "$PKG_DIR/$name"
+  log "  ⇪ 提升子包: $name"
+  PROMOTED_NAMES+=("$name")
+  promoted=$((promoted + 1))
 done
+
+(( promoted > 0 )) || die "daeuniverse 仓库未找到任何带 Makefile 的子包，仓库结构可能已变"
+
+rm -rf "$SRC"
+log "  ✅ 子包提升完成: ${PROMOTED_NAMES[*]}（临时容器已清理）"
+endgroup
 
 # ------------------------------------------------------------------
 # 预放 honk-core.bin：Makefile 检测到已有产物会直接复用，
@@ -201,19 +215,22 @@ fi
 # 大写 SKIP 会触发 "Cannot find appropriate hash command ..."。
 # 只匹配纯占位行，不会误伤真实哈希。
 # ------------------------------------------------------------------
-if [ -d "$PKG_DIR/luci-app-daeuniverse" ]; then
+if [ -d "$PKG_DIR/luci-app-daeuniverse" ] || [ -d "$PKG_DIR/honk" ] || [ -d "$PKG_DIR/dae" ]; then
+  group "修正 daeuniverse 家族 Makefile 哈希占位"
   hash_patched=0
-  while IFS= read -r -d '' mkfile; do
-    if grep -qE '^[[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*SKIP[[:space:]]*$' "$mkfile"; then
-      sed -i -E 's/^([[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*)SKIP[[:space:]]*$/\1skip/' "$mkfile"
-      log "  ✏ 修正 $(basename "$(dirname "$mkfile")")/Makefile：PKG_*HASH SKIP → skip"
-      hash_patched=$((hash_patched + 1))
-    fi
-  done < <(find "$PKG_DIR/luci-app-daeuniverse" "$PKG_DIR/honk" "$PKG_DIR/dae" \
-                 -type f -name Makefile -print0)
+  for dir in "$PKG_DIR/luci-app-daeuniverse" "$PKG_DIR/honk" "$PKG_DIR/dae"; do
+    [ -d "$dir" ] || continue
+    while IFS= read -r -d '' mkfile; do
+      if grep -qE '^[[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*SKIP[[:space:]]*$' "$mkfile"; then
+        sed -i -E 's/^([[:space:]]*PKG_(HASH|MIRROR_HASH)[[:space:]]*:?=[[:space:]]*)SKIP[[:space:]]*$/\1skip/' "$mkfile"
+        log "  ✏ 修正 $(basename "$(dirname "$mkfile")")/Makefile：PKG_*HASH SKIP → skip"
+        hash_patched=$((hash_patched + 1))
+      fi
+    done < <(find "$dir" -type f -name Makefile -print0)
+  done
   log "  ✅ Makefile 哈希占位修正: ${hash_patched} 处"
+  endgroup
 fi
-endgroup
 
 # OpenClash update to latest version
 rm -rf feeds/luci/applications/luci-app-openclash
