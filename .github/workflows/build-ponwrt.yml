@@ -758,7 +758,7 @@ jobs:
       # =========================================================
       - name: Verify proxy variant core packages
 #        if: env.BUILD_SCOPE != 'toolchain-only'
-        if: env.BUILD_SCOPE != 'toolchain-only' && env.PROXY_VARIANT == 'bare' && env.PROXY_VARIANT != ''
+        if: env.BUILD_SCOPE != 'toolchain-only' && env.PROXY_VARIANT != 'bare' && env.PROXY_VARIANT != ''
         run: |
           cd "$BUILD_ROOT/openwrt"
           case "$PROXY_VARIANT" in
