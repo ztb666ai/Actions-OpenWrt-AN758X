@@ -203,26 +203,24 @@ endgroup
 # ================================================================
 # 覆盖 feeds/luci 中的 dae / honk，集成 luci-app-daeuniverse
 # ================================================================
-group "集成 luci-app-daeuniverse（覆盖 feeds 中的 dae / honk）"
+group "集成 luci-app-daeuniverse"
+rm -rf feeds/luci/applications/luci-app-dae feeds/luci/applications/luci-app-honk
+clone https://github.com/QiuSimons/luci-app-daeuniverse.git "$PKG_DIR/luci-app-daeuniverse" "" --depth=1
 
-rm -rf feeds/luci/applications/luci-app-dae
-rm -rf feeds/luci/applications/luci-app-honk
+# 提升所有子包（不只 honk/dae）：凡是子目录带 Makefile 且根目录没有 Makefile 的都搬上来
+if [ ! -f "$PKG_DIR/luci-app-daeuniverse/Makefile" ]; then
+  for sub in "$PKG_DIR"/luci-app-daeuniverse/*/; do
+    sub="${sub%/}"
+    if [ -f "$sub/Makefile" ]; then
+      mv "$sub" "$PKG_DIR/$(basename "$sub")"
+      log "⇪ 提升子包: $(basename "$sub")"
+    fi
+  done
+fi
 
-clone https://github.com/QiuSimons/luci-app-daeuniverse.git "$PKG_DIR/daeuniverse" "" --depth=1
-
-# ------------------------------------------------------------------
-# luci-app-daeuniverse 仓库把 honk/dae 作为子目录嵌套在仓库内，
-# buildroot 只扫 package/<feed>/<pkg>/Makefile 三层深度，
-# package/custom/daeuniverse/honk 已是四层，扫不到。
-# 把子包提升到 package/custom 顶层，保持根 Makefile 留在 daeuniverse/。
-# ------------------------------------------------------------------
-for sub in honk dae; do
-  if [ -d "$PKG_DIR/daeuniverse/$sub" ] && [ -f "$PKG_DIR/daeuniverse/$sub/Makefile" ]; then
-    rm -rf "$PKG_DIR/$sub"
-    mv "$PKG_DIR/daeuniverse/$sub" "$PKG_DIR/$sub"
-    log "  ⇪ 已提升子包: daeuniverse/$sub -> $sub"
-  fi
-done
+# （保留你原有的 honk-core.bin 预放 + PKG_HASH SKIP→skip 修正逻辑，
+#  但目录改成 $PKG_DIR/luci-app-daeuniverse、$PKG_DIR/honk、$PKG_DIR/dae）
+endgroup
 
 # ------------------------------------------------------------------
 # 预放 honk-core.bin：--if-needed 检测到已有产物会直接复用，
