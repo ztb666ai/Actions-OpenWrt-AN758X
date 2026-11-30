@@ -763,9 +763,9 @@ jobs:
           cd "$BUILD_ROOT/openwrt"
           case "$PROXY_VARIANT" in
               openclash)        CORE_PKGS="luci-app-openclash" ;;
-              daeuniverse-dae)  CORE_PKGS="luci-app-daeuniverse dae" ;;
-              daeuniverse-honk) CORE_PKGS="luci-app-daeuniverse honk" ;;
-              daeuniverse-both) CORE_PKGS="luci-app-daeuniverse dae honk" ;;
+              daeuniverse-dae)  CORE_PKGS="luci-app-daeuniverse" ;;
+              daeuniverse-honk) CORE_PKGS="luci-app-daeuniverse" ;;
+              daeuniverse-both) CORE_PKGS="luci-app-daeuniverse" ;;
               *)                CORE_PKGS="" ;;
             esac
           if [ -z "$CORE_PKGS" ]; then
