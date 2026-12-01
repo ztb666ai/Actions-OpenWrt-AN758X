@@ -1,4 +1,4 @@
-# ZtbWrt CI — Airoha AN758x PON 云编译
+# ZtbWrt — Airoha AN758x PON 云编译
 > 固件免费开源分享。如果帮你省了事、省了心，欢迎扫码支持一下 ☕ —— 您的每一份心意，都是本ID继续编译、持续更新的动力
 >
 > <img src="docs/donate.png" alt="赞赏码" width="240"/>
