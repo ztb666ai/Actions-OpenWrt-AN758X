@@ -156,8 +156,9 @@ endgroup
 # 临时目录名 clone，子包搬完后删容器，避免"mv 目录进自身"冲突。
 # ================================================================
 group "集成 luci-app-daeuniverse（覆盖 feeds 中的 dae / honk）"
-rm -rf feeds/luci/applications/luci-app-dae
-rm -rf feeds/luci/applications/luci-app-honk
+rm -rf feeds/luci/applications/luci-app-dae feeds/luci/applications/luci-app-honk
+rm -rf feeds/packages/net/dae feeds/packages/net/honk
+rm -rf package/feeds/*/dae package/feeds/*/honk package/feeds/*/luci-app-dae package/feeds/*/luci-app-honk
 
 SRC="$PKG_DIR/.daeuniverse-src"
 rm -rf "$SRC"
@@ -240,6 +241,7 @@ git clone --depth=1 -b dev https://github.com/vernesong/OpenClash.git \
 group "重建包索引"
 # 必须连 stamp 一起删：prepare-tmpinfo 有 scan_unchanged 优化，
 # stamp 不删的话索引不会真正重建
+rm -rf tmp/info/.packageinfo-* tmp/info/.files-packageinfo.mk
 rm -f tmp/.packageinfo tmp/.targetinfo
 rm -f tmp/info/.scan-packageinfo.stamp tmp/info/.scan-targetinfo.stamp
 rm -f tmp/.config-package.in tmp/.config-target.in
