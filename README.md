@@ -15,14 +15,15 @@
 ## Release 变体(强烈推荐 honk，dae，honk&dae2者一起)
 
 - openclash：https://github.com/vernesong/OpenClash
-- dae/honk： https://github.com/daeuniverse  https://github.com/QiuSimons/luci-app-daeuniverse
-- 啥都不带版
+- dae/honk： https://github.com/daeuniverse  https://github.com/daeuniverse/honk 
+- 裸版
 
 另荐nikki-concord插件：  
 https://github.com/Vialibrex/concord  
 https://github.com/user-7392/nikki-concord
 
 注意，本hub编译的404大佬的honk自带v2ray的geoip/site库（/user/share/v2ray/），在honk启动时候加入变量引入使用。
+配置可以参考https://github.com/QiuSimons/luci-app-daeuniverse说明
 
 ## 个性化说明
 1. 默认优化参数是LAN2口是IPTV使用，类似ITV口，请不要连接上网使用，设置里面把iptv设置lan2口，br-lan会删掉LAN2
