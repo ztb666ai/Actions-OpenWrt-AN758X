@@ -15,11 +15,10 @@
 ## Release 变体(强烈推荐 honk，dae，honk&dae2者一起)
 
 - openclash：https://github.com/vernesong/OpenClash
-- dae
-- honk： https://github.com/QiuSimons/luci-app-daeuniverse
+- dae/honk： https://github.com/QiuSimons/luci-app-daeuniverse
 - 啥都不带版
 
-另荐nikki-concord插件（nikki类似后端采用rust改写的mihomo内核concord）：  
+另荐nikki-concord插件：  
 https://github.com/Vialibrex/concord  
 https://github.com/user-7392/nikki-concord
 
