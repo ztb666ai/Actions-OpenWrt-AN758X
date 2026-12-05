@@ -14,7 +14,7 @@
 
 ## Release 变体(强烈推荐 honk，dae，honk&dae2者一起)
 
-- openclash：https://github.com/vernesong/OpenClash
+- <s>openclash</s>：https://github.com/vernesong/OpenClash
 - dae/honk： https://github.com/daeuniverse  https://github.com/daeuniverse/honk 
 - 裸版
 
