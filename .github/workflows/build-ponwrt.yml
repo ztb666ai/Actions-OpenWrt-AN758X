@@ -625,6 +625,8 @@ jobs:
               for s in $DAEU_SWITCHES; do
                 echo "# CONFIG_${s} is not set" >> .config
               done
+                grep -q '^CONFIG_PACKAGE_kmod-nft-queue=y' .config || \
+                  echo 'CONFIG_PACKAGE_kmod-nft-queue=y' >> .config
               ;;
           esac
           echo "✅ 代理变体注入完成: $VARIANT"
