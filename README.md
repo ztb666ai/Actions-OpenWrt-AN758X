@@ -15,7 +15,9 @@
 ## Release 变体(强烈推荐 honk，dae，honk&dae2者一起)
 
 - <s>openclash</s>：https://github.com/vernesong/OpenClash
-- dae/honk： https://github.com/daeuniverse  https://github.com/daeuniverse/honk 
+- dae/honk： https://github.com/daeuniverse  https://github.com/daeuniverse/honk
+  <br> honk内核可以去这个大佬的库下载 https://github.com/6106757-lab/honk-inbound
+  <br> 有更多协议支持，比如xhttp
 - 裸版
 
 另荐nikki-concord插件：  
