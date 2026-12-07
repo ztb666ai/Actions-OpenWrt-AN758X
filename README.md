@@ -14,14 +14,13 @@
 
 ## Release 变体(强烈推荐 honk，dae，honk&dae2者一起)
 
-- <s>openclash</s>：https://github.com/vernesong/OpenClash
+- <s>openclash</s> 请自行安装，如果需要，不再默认编译
 - dae/honk： https://github.com/daeuniverse/honk
   <br> honk内核自动集成这个大佬的魔改honk https://github.com/6106757-lab/honk-inbound 欢迎大家去给项目加star！
   <br> 有更多协议支持，比如xhttp
 - 裸版
 
-另荐nikki-concord插件：  
-https://github.com/Vialibrex/concord  
+另可考虑nikki-concord插件：  
 https://github.com/user-7392/nikki-concord
 
 注意，本hub编译的404大佬的honk自带v2ray的geoip/site库（/user/share/v2ray/），在honk启动时候加入变量引入使用。
